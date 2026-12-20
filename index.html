@@ -2082,6 +2082,7 @@
   if(ctx && ctx.state==='running')await ctx.suspend();
   button.textContent='♪ BGM オフ';button.setAttribute('aria-pressed','false');
  }
+ document.getElementById('title-start').addEventListener('click',()=>{if(!playing)button.click()},{once:true});
  button.addEventListener('click',async()=>{
   if(playing){await stop();return}
   try{
