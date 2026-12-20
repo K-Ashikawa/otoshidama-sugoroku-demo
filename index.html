@@ -828,6 +828,14 @@
   .result-single .face svg, .result-last .face svg, .modal .face svg { max-width:210px; }
   @media (min-width:800px) { .app {max-width:760px} .title-inner {width:min(620px,100%)} }
 </style>
+<style>
+#reveal-celebration{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3;--shine:#ffe08a}
+#reveal-celebration .celebration-ring{position:absolute;left:50%;top:180px;width:240px;height:240px;border:3px solid var(--shine);border-radius:50%;box-shadow:0 0 20px var(--shine),inset 0 0 14px var(--shine);animation:celebrationRing 1.4s ease-out both}
+#reveal-celebration .celebration-star{position:absolute;left:50%;top:180px;color:var(--shine);text-shadow:0 0 12px var(--shine);font-size:22px;animation:celebrationStar 1.5s ease-out both}
+@keyframes celebrationRing{from{transform:translate(-50%,-50%) scale(.45);opacity:.85}to{transform:translate(-50%,-50%) scale(2.6);opacity:0}}
+@keyframes celebrationStar{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(100deg) scale(.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){#reveal-celebration{display:none}}
+</style>
 </head>
 <body>
 <!-- ===== タイトル画面 ===== -->
@@ -1910,6 +1918,37 @@
     /* gachaBusy は表向きになるまで true のまま（開封中は次を引けない） */
   }
 
+  function celebrateReveal(rarity){
+    if(reducedMotion()) return;
+    var stage = document.querySelector(".result-glow");
+    var old = document.getElementById("reveal-celebration");
+    if(old) old.remove();
+    var layer = document.createElement("div");
+    layer.id = "reveal-celebration";
+    layer.setAttribute("aria-hidden","true");
+    layer.style.setProperty("--shine",{N:"#fff6df",R:"#8cccff",SR:"#ffd35e",L:"#f0a8ff"}[rarity]);
+    var rings = {N:1,R:2,SR:3,L:4}[rarity];
+    for(var j=0;j<rings;j++){
+      var ring = document.createElement("i");
+      ring.className = "celebration-ring";
+      ring.style.animationDelay = (j*.16)+"s";
+      layer.appendChild(ring);
+    }
+    var count = {N:12,R:22,SR:36,L:48}[rarity];
+    for(var i=0;i<count;i++){
+      var star = document.createElement("i");
+      star.className = "celebration-star";
+      star.textContent = i%3===0 ? "✧" : "✦";
+      var angle = i/count*Math.PI*2, distance = 100+Math.random()*190;
+      star.style.setProperty("--dx",Math.cos(angle)*distance+"px");
+      star.style.setProperty("--dy",Math.sin(angle)*distance+"px");
+      star.style.animationDelay = Math.random()*.18+"s";
+      if(rarity==="L") star.style.color = ["#ff95b8","#ffd35e","#8cccff","#bfa0ff"][i%4];
+      layer.appendChild(star);
+    }
+    stage.appendChild(layer);
+    setTimeout(function(){layer.remove()},2100);
+  }
   function sparkleBurst(count){
     if(reducedMotion()) return;
     var box = $("tap-sparkles");
@@ -1942,6 +1981,7 @@
       $("gacha-overlay").querySelector(".scroll-box").scrollTop = 0;
       chime(rarity);
       confetti(rarity);
+      celebrateReveal(rarity);
       renderAll(true);
       tapState = null;
       gachaBusy = false;
