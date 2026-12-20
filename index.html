@@ -1220,6 +1220,7 @@
     if(cell.type === "rest") return "1回休み";
     if(cell.type === "goal") return "+2万円";
     var a = cell.amount;
+    if(a === 0) return '加算なし';
     var sign = a > 0 ? "+" : "−";
     var abs = Math.abs(a);
     if(abs >= 10000) return sign + (abs/10000) + "万円";
@@ -1700,7 +1701,7 @@
       state.balance += cell.amount;
       var nextLap = state.lap + 1;
       extra = '<div class="m-amount plus">' + signedYen(cell.amount) + '</div>' +
-        '<p class="m-caption">' + nextLap + '周目が始まります。スタートのお年玉 ' + yen(10000) + ' ももらえます。</p>';
+        '<p class="m-caption">' + nextLap + '周目が始まります。</p>';
       state.lap = nextLap;
       state.position = 1;
       pawnJump = true;
