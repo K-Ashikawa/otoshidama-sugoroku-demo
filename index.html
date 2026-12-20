@@ -1114,7 +1114,6 @@
           <div id="result-body"></div>
           <p class="refund-line" id="result-refund"></p>
           <div class="result-actions">
-            <button class="btn line" type="button" id="share-btn">💬 LINEなどで結果をシェア</button>
             <button class="btn gold" type="button" id="result-again">もう1回引く</button>
             <button class="btn ghost" type="button" id="result-album">📖 図鑑を見る</button>
             <button class="btn ghost" type="button" id="result-close">閉じる</button>
@@ -2003,7 +2002,8 @@
 
   /* LINE share: copy share text */
   var lastShareText = "";
-  $("share-btn").addEventListener("click", function(){
+  var shareButton = $("share-btn");
+  if(shareButton) shareButton.addEventListener("click", function(){
     var title = $("result-title").textContent;
     lastShareText =
       "🧧 顔写真ガチャを回したよ！\n" +
