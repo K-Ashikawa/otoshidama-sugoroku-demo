@@ -1192,7 +1192,7 @@
       balance: 5000, position: 1, lap: 1, bonuses: [],
       owned: {}, counts: {}, gachaTotal: 0, pity: 0, resting: false,
       /* マスの中身は止まったときに初めて分かる（スタートとゴールだけ最初から表示） */
-      revealed: {1:true, 24:true}
+      revealed: {1:true}
     };
   }
   var SAVE_KEY = "otoshidama-sugoroku-prototype-v1";
@@ -1391,6 +1391,7 @@
 
   /* 未発見マスは種類のヒントだけ見せて、名前と金額は伏せる */
   var HIDDEN_ICON = {plus:"🪙", minus:"💸", photo:"📸", special:"⭐", rest:"🌙"};
+  var visibleSquare = state.revealed[state.position] ? state.position : 1;
   var justRevealed = null;
   var pawnJump = true; /* 初回と周回リセット時はコマを滑らせず置く */
 
@@ -1441,10 +1442,10 @@
     for(var num = 1; num <= 24; num++){
       (function(num){
         var cell = CELLS[num - 1];
-        var known = !!state.revealed[num];
+        var known = num === 1 || (num === visibleSquare && !!state.revealed[num]);
         var pos = cellPos(num);
         var div = document.createElement("div");
-        div.className = "cell " + cell.type +
+        div.className = "cell " + (known ? cell.type : "unknown") +
           (num === state.position ? " current" : "") +
           (known ? "" : " hidden-cell") +
           (num === justRevealed ? " just-revealed" : "");
@@ -1621,6 +1622,7 @@
   });
 
   function rollDice(){
+    visibleSquare = 1;
     rolling = true;
     var btn = $("roll-btn");
     btn.disabled = true;
@@ -1678,6 +1680,7 @@
     /* 止まった瞬間に、そのマスの中身が初めて見える */
     var firstTime = !state.revealed[landed];
     state.revealed[landed] = true;
+    visibleSquare = landed;
     justRevealed = firstTime ? landed : null;
     showSteps(0);
     var result = applyCell(cell);
