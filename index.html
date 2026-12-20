@@ -1189,7 +1189,7 @@
   var state;
   function freshState(){
     return {
-      balance: 5000, position: 1, lap: 1, bonuses: [],
+      balance: 5000, position: 1, lap: 1, bonuses: [], order: null,
       owned: {}, counts: {}, gachaTotal: 0, pity: 0, resting: false,
       /* マスの中身は止まったときに初めて分かる（スタートとゴールだけ最初から表示） */
       revealed: {1:true}
@@ -1436,12 +1436,27 @@
     $("board-progress-fill").style.width = (state.position / 24 * 100) + "%";
   }
 
+  function cellAt(position){
+    var order = state.order;
+    return CELLS[order && Number.isInteger(order[position-1]) ? order[position-1] : position-1];
+  }
+  function shuffleBoard(){
+    var middle = Array.from({length:22},function(_,i){return i+1});
+    for(var i=middle.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1));
+      var t=middle[i];middle[i]=middle[j];middle[j]=t;
+    }
+    state.order = [0].concat(middle,[23]);
+    state.revealed = {1:true};
+    visibleSquare = 1;
+  }
+
   function renderBoard(){
     var board = $("board");
     board.innerHTML = "";
     for(var num = 1; num <= 24; num++){
       (function(num){
-        var cell = CELLS[num - 1];
+        var cell = cellAt(num);
         var known = num === 1 || (num === visibleSquare && !!state.revealed[num]);
         var pos = cellPos(num);
         var div = document.createElement("div");
@@ -1676,7 +1691,7 @@
 
   function finishMove(steps){
     var landed = state.position;
-    var cell = CELLS[landed - 1];
+    var cell = cellAt(landed);
     /* 止まった瞬間に、そのマスの中身が初めて見える */
     var firstTime = !state.revealed[landed];
     state.revealed[landed] = true;
@@ -1714,6 +1729,7 @@
       extra = '<div class="m-amount plus">' + signedYen(cell.amount) + '</div>' +
         '<p class="m-caption">' + nextLap + '周目が始まります。</p>';
       state.lap = nextLap;
+      shuffleBoard();
       state.position = 1;
       pawnJump = true;
       return {extra: extra};
