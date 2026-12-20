@@ -1377,6 +1377,7 @@
     return { x: (col + 0.5) * STEP, y: (row + 1.5) * STEP };
   }
   function tileAmt(cell){
+    if(cell.type === "start") return "";
     if(cell.type === "rest") return "1回休み";
     return signedYen(cell.amount).replace("円", "");
   }
@@ -1449,7 +1450,7 @@
           ? '<span class="num">' + num + '</span>' +
             '<img class="cell-img" src="' + cell.img + '" alt="" draggable="false">' +
             '<span class="name">' + cell.name + '</span>' +
-            '<span class="amt' + (cell.amount < 0 ? " minus-amt" : "") + '">' + tileAmt(cell) + '</span>'
+            (num === 1 ? '' : '<span class="amt' + (cell.amount < 0 ? " minus-amt" : "") + '">' + tileAmt(cell) + '</span>')
           : '<span class="num">' + num + '</span>' +
             
             '<span class="qmark">？</span>' +
