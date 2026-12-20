@@ -2050,5 +2050,51 @@
   requestAnimationFrame(function(){ updateCamera(false); });
 })();
 </script>
+<button id="bgm-toggle" type="button" aria-pressed="false" style="position:fixed;right:14px;top:14px;z-index:100;background:#fff3d6;color:#8c281d;border:2px solid #c9a227;border-radius:24px;padding:8px 14px;font-weight:800;box-shadow:0 3px 10px #0003">♪ BGM オフ</button>
+<script>
+(function(){
+ let ctx, timer, playing=false, beat=0, next=0;
+ const button=document.getElementById('bgm-toggle');
+ const melody=[74,76,78,81,78,76,74,0, 71,74,76,78,76,74,71,0, 69,71,74,76,74,71,69,0, 71,74,76,74,71,69,74,0];
+ const bass=[50,57,47,54,45,52,47,57];
+ function pluck(note,t,volume){
+  if(!note)return;
+  const freq=440*Math.pow(2,(note-69)/12);
+  [1,2,3].forEach((harm,i)=>{
+   const o=ctx.createOscillator(), g=ctx.createGain();
+   o.type='sine';o.frequency.value=freq*harm;
+   g.gain.setValueAtTime(0.0001,t);
+   g.gain.exponentialRampToValueAtTime(volume*[1,.32,.12][i],t+.008);
+   g.gain.exponentialRampToValueAtTime(.0001,t+.48/(1+i*.35));
+   o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.5);
+  });
+ }
+ function schedule(){
+  if(!playing)return;
+  while(next<ctx.currentTime+.15){
+   pluck(melody[beat%32],next,.075);
+   if(beat%4===0)pluck(bass[Math.floor(beat/4)%8],next,.045);
+   next+=.32;beat=(beat+1)%32;
+  }
+ }
+ async function stop(){
+  playing=false;clearInterval(timer);
+  if(ctx && ctx.state==='running')await ctx.suspend();
+  button.textContent='♪ BGM オフ';button.setAttribute('aria-pressed','false');
+ }
+ button.addEventListener('click',async()=>{
+  if(playing){await stop();return}
+  try{
+   const Audio=window.AudioContext||window.webkitAudioContext;
+   if(!Audio)throw Error();
+   if(!ctx)ctx=new Audio();
+   await ctx.resume();playing=true;next=ctx.currentTime+.04;
+   button.textContent='♫ BGM オン';button.setAttribute('aria-pressed','true');
+   schedule();timer=setInterval(schedule,70);
+  }catch(e){button.textContent='BGM を再試行'}
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
+})();
+</script>
 </body>
 </html>
